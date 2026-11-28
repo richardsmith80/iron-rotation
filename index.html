@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Rotation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
+header{background:#162238;padding:20px;text-align:center}
+h1{margin:0;color:#60a5fa}
+h2{font-size:19px}
+main{max-width:680px;margin:auto;padding:15px}
+.card{background:#17243a;padding:18px;border-radius:14px;margin:15px 0}
+label{display:block;margin:12px 0 6px}
+input,select{background:#0b1220;color:white;border:1px solid #64748b;border-radius:8px;padding:11px;width:100%;font-size:16px}
+button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.4}
+.primary{width:100%;margin-top:12px;font-weight:bold}
+.secondary{background:#334155}
+.exercise{background:#22324c;border-radius:10px;padding:14px;margin:12px 0}
+.exercise h3{margin:0 0 8px}
+.rep{min-width:39px;margin:3px;background:#334155}
+.rep.done{background:#15803d}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{width:85px}
+.small{color:#cbd5e1;font-size:13px}
+.bar{height:8px;background:#334155;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:#22c55e}
+a{color:#93c5fd}
+.timer{font-size:32px;font-weight:bold;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1>IRON ROTATION</h1>
+<p>Adaptive Strength & Conditioning</p>
+</header>
+<main>
+<section class="card">
+<h2>Today's Workout</h2>
+<label>Total time (minutes)</label>
+<input id="total" type="number" min="0" max="240" value="75">
+<label>Weight training (minutes)</label>
+<input id="weights" type="number" min="0" max="240" value="50">
+<label>Cardio (minutes)</label>
+<input id="cardio" type="number" min="0" max="240" value="25">
+<label>Training style</label>
+<select id="style">
+<option value="adaptive">Auto Select</option>
+<option value="traditional">Traditional Sets</option>
+<option value="superset">Supersets</option>
+</select>
+<label>Workout focus</label>
+<select id="focus">
+<option value="auto">Auto Select Muscle Group</option>
+<option value="chest">Chest + Triceps</option>
+<option value="back">Back + Biceps + Traps</option>
+<option value="legs">Legs + Core</option>
+<option value="arms">Shoulders + Arms</option>
+<option value="core">Core + Conditioning</option>
+</select>
+<label>Session</label>
+<select id="session">
+<option value="first">First workout today</option>
+<option value="second">Additional workout today</option>
+</select>
+<button class="primary" onclick="generate()">Generate Workout</button>
+<p class="small">No barbell back squats or straight overhead presses. Only use movements your shoulder and back tolerate.</p>
+</section>
+
+<section id="workout" class="card" hidden>
+<h2 id="workoutTitle"></h2>
+<p id="workoutInfo" class="small"></p>
+<div id="exercises"></div>
+<h2>Rest Timer</h2>
+<div id="timer" class="timer">00:00</div>
+<div class="row">
+<button onclick="startRest()">Start Rest</button>
+<button class="secondary" onclick="stopRest()">Stop</button>
+</div>
+<h2>Cardio</h2>
+<p id="cardioPlan"></p>
+<label><input id="cardioDone" type="checkbox" style="width:auto"> Cardio completed</label>
+<button class="primary" onclick="finish()">Finish & Save Workout</button>
+</section>
+
+<section class="card">
+<h2>Workout History</h2>
+<div id="history"></div>
+<button class="secondary" onclick="exportData()">Export Backup</button>
+</section>
+</main>
+<script>
+const library={
+chest:[
+["Machine Chest Press","chest",3,10,120],
+["Dumbbell Floor Press","chest",3,10,120],
+["Bowflex Triceps Pushdown","triceps",3,12,75],
+["Dumbbell Hammer Curl","biceps",2,12,75]
+],
+back:[
+["Bowflex Seated Row","back",3,12,120],
+["Landmine Row","back",3,10,120],
+["Dumbbell Shrugs","traps",3,12,90],
+["Dumbbell Curl","biceps",3,12,75]
+],
+legs:[
+["Goblet Squat","quads",3,12,120],
+["Landmine Squat","quads",3,10,120],
+["Dumbbell Split Squat","legs",3,10,90],
+["Dead Bug","core",3,10,60],
+["Bird Dog","core",2,10,60]
+],
+arms:[
+["Dumbbell Lateral Raise","shoulders",3,12,75],
+["Hammer Curl","biceps",3,12,75],
+["Bowflex Triceps Pushdown","triceps",3,12,75],
+["Dumbbell Shrugs","traps",3,12,90]
+],
+core:[
+["Dead Bug","core",3,10,60],
+["Bird Dog","core",3,10,60],
+["Bowflex Pallof Press","core",3,10,60]
+]
+};
+let current=[],rest=0,interval=null;
+let history=JSON.parse(localStorage.getItem("ironHistory")||"[]");
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("ironHistory",JSON.stringify(history))}
+function nextFocus(){
+const keys=["chest","back","legs","arms","core"];
+const recent=history.slice(-5).map(x=>x.focus);
+return keys.find(k=>!recent.includes(k))||keys[history.length%keys.length];
+}
+function generate(){
+let total=+$("total").value;
+let wt=+$("weights").value;
+let cd=+$("cardio").value;
+if(total<0||wt<0||cd<0||wt+cd!==total){
+alert("Weights plus cardio must equal total time.");return;
+}
+let focus=$("focus").value;
+if(focus==="auto")focus=nextFocus();
+let style=$("style").value;
+if(style==="adaptive")style=wt<=35?"superset":"traditional";
+if($("session").value==="second"&&$("focus").value==="auto"){
+focus="core";
+}
+current=[];
+let elapsed=0;
+for(let item of library[focus]){
+let [name,muscle,sets,reps,restSec]=item;
+let estimated=sets*(reps*4/60+restSec/60)+2;
+if(elapsed+estimated>wt)break;
+elapsed+=estimated;
+current.push({name,muscle,sets,reps,restSec,weight:0,done:[]});
+}
+if(wt>0&&current.length===0){
+alert("Not enough time for this workout. Increase weight-training time.");return;
+}
+$("workout").hidden=false;
+$("workoutTitle").textContent=focus.toUpperCase()+" — "+style.toUpperCase();
+$("workoutInfo").textContent=wt+" min weights | "+cd+" min cardio | Estimated lifting time "+Math.ceil(elapsed)+" min";
+$("cardioPlan").textContent=cd?cd+" minutes of treadmill walking or shoulder-tolerated rowing.":"No cardio scheduled.";
+$("cardioDone").checked=false;
+render();
+$("workout").scrollIntoView({behavior:"smooth"});
+}
+function render(){
+const area=$("exercises");area.innerHTML="";
+current.forEach((e,i)=>{
+let div=document.createElement("div");div.className="exercise";
+let title=document.createElement("h3");title.textContent=e.name+" ";
+let link=document.createElement("a");
+link.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(e.name+" exercise proper form");
+link.target="_blank";link.rel="noopener noreferrer";
+link.textContent="📷";link.title="View exercise pictures";
+title.append(link);div.append(title);
+let p=document.createElement("p");p.className="small";
+p.textContent=e.sets+" sets × "+e.reps+" reps | Rest "+e.restSec+" sec";
+div.append(p);
+let row=document.createElement("div");row.className="row";
+row.innerHTML='<label>Weight (lb)</label>';
+let inp=document.createElement("input");inp.type="number";inp.min=0;
+inp.value=e.weight;inp.onchange=()=>e.weight=+inp.value;
+row.append(inp);div.append(row);
+for(let s=0;s<e.sets;s++){
+let label=document.createElement("p");label.textContent="Set "+(s+1);
+div.append(label);
+let repRow=document.createElement("div");
+for(let r=0;r<e.reps;r++){
+let key=s+"-"+r;
+let b=document.createElement("button");
+b.className="rep"+(e.done.includes(key)?" done":"");
+b.textContent=e.done.includes(key)?"✓":r+1;
+b.onclick=()=>{
+if(e.done.includes(key))e.done=e.done.filter(x=>x!==key);
+else{
+e.done.push(key);
+if(e.done.filter(x=>x.startsWith(s+"-")).length===e.reps&&s<e.sets-1)
+startRest(e.restSec);
+}
+render();
+};
+repRow.append(b);
+}
+div.append(repRow);
+}
+area.append(div);
+});
+}
+function showTimer(){
+$("timer").textContent=String(Math.floor(rest/60)).padStart(2,"0")+":"+String(rest%60).padStart(2,"0");
+}
+function startRest(seconds=90){
+clearInterval(interval);rest=seconds;showTimer();
+interval=setInterval(()=>{
+rest=Math.max(0,rest-1);showTimer();
+if(rest===0)clearInterval(interval);
+},1000);
+}
+function stopRest(){clearInterval(interval);rest=0;showTimer()}
+function finish(){
+if(!current.length&&!+$("cardio").value)return;
+history.push({
+date:new Date().toISOString(),
+focus:$("workoutTitle").textContent.split(" — ")[0].toLowerCase(),
+session:$("session").value,
+weightsMinutes:+$("weights").value,
+cardioMinutes:+$("cardio").value,
+cardioDone:$("cardioDone").checked,
+exercises:current
+});
+save();showHistory();$("workout").hidden=true;stopRest();
+alert("Workout saved on this device!");
+}
+function showHistory(){
+$("history").innerHTML="";
+history.slice().reverse().slice(0,20).forEach(h=>{
+let p=document.createElement("p");
+p.textContent=new Date(h.date).toLocaleDateString()+" — "+h.focus+" — "+h.exercises.length+" exercises";
+$("history").append(p);
+});
+}
+function exportData(){
+const blob=new Blob([JSON.stringify(history,null,2)],{type:"application/json"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="iron-rotation-backup.json";a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+showHistory();
+</script>
+</body>
+</html>
