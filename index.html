@@ -3,253 +3,427 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron Rotation</title>
+<meta name="theme-color" content="#101827">
+<title>Smitty Built</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
-header{background:#162238;padding:20px;text-align:center}
-h1{margin:0;color:#60a5fa}
-h2{font-size:19px}
-main{max-width:680px;margin:auto;padding:15px}
-.card{background:#17243a;padding:18px;border-radius:14px;margin:15px 0}
-label{display:block;margin:12px 0 6px}
-input,select{background:#0b1220;color:white;border:1px solid #64748b;border-radius:8px;padding:11px;width:100%;font-size:16px}
+body{margin:0;background:#0b1220;color:#f1f5f9;font:16px system-ui,Arial}
+header{background:#15243a;padding:22px;text-align:center}
+h1{margin:0;color:#60a5fa;font-size:30px}
+header p{margin:5px;color:#cbd5e1}
+main{max-width:750px;margin:auto;padding:14px 14px 80px}
+.card{background:#17243a;border:1px solid #334155;border-radius:15px;padding:17px;margin:15px 0}
+h2{font-size:20px;margin:5px 0 15px}
+h3{font-size:17px;margin:8px 0}
+label{display:block;margin:12px 0 5px}
+input,select{background:#0b1220;color:white;border:1px solid #64748b;border-radius:8px;padding:11px;font-size:16px;width:100%}
+input[type=checkbox]{width:auto;transform:scale(1.3)}
 button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.4}
-.primary{width:100%;margin-top:12px;font-weight:bold}
-.secondary{background:#334155}
-.exercise{background:#22324c;border-radius:10px;padding:14px;margin:12px 0}
-.exercise h3{margin:0 0 8px}
-.rep{min-width:39px;margin:3px;background:#334155}
+button:disabled{opacity:.5}
+.full{width:100%;margin:8px 0;font-weight:600}
+.alt{background:#334155}
+.green{background:#15803d}
+.red{background:#9f3030}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.small{font-size:13px;color:#cbd5e1}
+.exercise{background:#22324c;padding:14px;border-radius:12px;margin:12px 0}
+.rep{width:42px;height:43px;margin:3px;background:#334155}
 .rep.done{background:#15803d}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row input{width:85px}
-.small{color:#cbd5e1;font-size:13px}
-.bar{height:8px;background:#334155;border-radius:8px;overflow:hidden}
-.fill{height:100%;background:#22c55e}
+.set{border-top:1px solid #475569;padding:9px 0}
+.timer{text-align:center;font-size:35px;font-weight:bold}
+.progress{background:#334155;border-radius:10px;height:10px;overflow:hidden}
+.fill{background:#22c55e;height:100%}
+.pill{display:inline-block;background:#334155;border-radius:20px;padding:5px 10px;font-size:12px}
 a{color:#93c5fd}
-.timer{font-size:32px;font-weight:bold;text-align:center}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-<h1>IRON ROTATION</h1>
+<h1>SMITTY BUILT</h1>
 <p>Adaptive Strength & Conditioning</p>
 </header>
 <main>
+
 <section class="card">
-<h2>Today's Workout</h2>
-<label>Total time (minutes)</label>
+<h2>Build Today's Workout</h2>
+<p class="small">Target start: November 30, 2026</p>
+<label>Total available minutes</label>
 <input id="total" type="number" min="0" max="240" value="75">
-<label>Weight training (minutes)</label>
+<label>Minutes for weights</label>
 <input id="weights" type="number" min="0" max="240" value="50">
-<label>Cardio (minutes)</label>
+<label>Minutes for cardio</label>
 <input id="cardio" type="number" min="0" max="240" value="25">
-<label>Training style</label>
-<select id="style">
-<option value="adaptive">Auto Select</option>
-<option value="traditional">Traditional Sets</option>
-<option value="superset">Supersets</option>
-</select>
-<label>Workout focus</label>
+<label>Muscle target</label>
 <select id="focus">
-<option value="auto">Auto Select Muscle Group</option>
+<option value="auto">Auto Select</option>
 <option value="chest">Chest + Triceps</option>
 <option value="back">Back + Biceps + Traps</option>
 <option value="legs">Legs + Core</option>
-<option value="arms">Shoulders + Arms</option>
+<option value="arms">Shoulders + Arms + Traps</option>
 <option value="core">Core + Conditioning</option>
+</select>
+<label>Workout style</label>
+<select id="style">
+<option value="adaptive">Adaptive</option>
+<option value="traditional">Traditional</option>
+<option value="superset">Supersets</option>
 </select>
 <label>Session</label>
 <select id="session">
 <option value="first">First workout today</option>
 <option value="second">Additional workout today</option>
 </select>
-<button class="primary" onclick="generate()">Generate Workout</button>
-<p class="small">No barbell back squats or straight overhead presses. Only use movements your shoulder and back tolerate.</p>
+<label>Energy / recovery</label>
+<select id="energy">
+<option value="normal">Normal</option>
+<option value="high">High</option>
+<option value="low">Low / tired</option>
+</select>
+<label>Shoulder or back symptoms today?</label>
+<select id="symptoms">
+<option value="none">No unusual symptoms</option>
+<option value="mild">Mild discomfort</option>
+<option value="worse">Worsening pain or instability</option>
+</select>
+<button class="full" onclick="generate()">Generate Workout</button>
+<p class="small">No barbell back squats or straight overhead pressing. Stop movements that cause worsening pain, instability, or neurological symptoms.</p>
 </section>
 
-<section id="workout" class="card" hidden>
-<h2 id="workoutTitle"></h2>
-<p id="workoutInfo" class="small"></p>
+<section id="active" class="card" hidden>
+<h2 id="workoutTitle">Active Workout</h2>
+<p id="summary" class="small"></p>
+<div class="progress"><div id="progress" class="fill" style="width:0%"></div></div>
+<p id="progressText" class="small"></p>
 <div id="exercises"></div>
 <h2>Rest Timer</h2>
 <div id="timer" class="timer">00:00</div>
 <div class="row">
-<button onclick="startRest()">Start Rest</button>
-<button class="secondary" onclick="stopRest()">Stop</button>
+<button onclick="startRest()">Start</button>
+<button class="alt" onclick="pauseRest()">Pause</button>
+<button class="alt" onclick="skipRest()">Skip</button>
 </div>
+<h2>Add More Training</h2>
+<button class="full" onclick="addRecommended()">Generate Next Exercise</button>
+<label>Or choose your own exercise</label>
+<select id="manual"></select>
+<button class="full alt" onclick="addManual()">Add Selected Exercise</button>
+<p id="warning" class="small"></p>
 <h2>Cardio</h2>
 <p id="cardioPlan"></p>
-<label><input id="cardioDone" type="checkbox" style="width:auto"> Cardio completed</label>
-<button class="primary" onclick="finish()">Finish & Save Workout</button>
+<label><input type="checkbox" id="cardioDone" onchange="persist()"> Cardio completed</label>
+<button class="full green" onclick="finish()">Finish & Save Workout</button>
+<button class="full alt" onclick="exportData()">Export Backup</button>
 </section>
 
 <section class="card">
-<h2>Workout History</h2>
+<h2>Training History</h2>
 <div id="history"></div>
-<button class="secondary" onclick="exportData()">Export Backup</button>
+<h2>Progression Memory</h2>
+<div id="progression"></div>
+<button class="full alt" onclick="exportData()">Backup My Records</button>
+<label>Restore backup</label>
+<input type="file" accept=".json" id="restore" onchange="restoreData(event)">
+<p class="small">Workout records stay on this device. Detailed history is retained for 30 days; compact progression summaries remain longer.</p>
+</section>
+
+<section class="card">
+<h2>Exercise Guides</h2>
+<p class="small">Tap the camera icon beside any exercise to search for demonstration pictures. Exercise descriptions are not medical clearance.</p>
+<p><a target="_blank" rel="noopener" href="https://www.acsm.org/">American College of Sports Medicine</a></p>
+<p><a target="_blank" rel="noopener" href="https://exrx.net/Lists/Directory">ExRx Exercise Directory</a></p>
 </section>
 </main>
 <script>
-const library={
-chest:[
+const $=id=>document.getElementById(id);
+const KEY="smittyBuiltV1";
+const DAY=86400000;
+const exercises=[
 ["Machine Chest Press","chest",3,10,120],
 ["Dumbbell Floor Press","chest",3,10,120],
+["Bowflex Chest Press","chest",3,12,90],
 ["Bowflex Triceps Pushdown","triceps",3,12,75],
-["Dumbbell Hammer Curl","biceps",2,12,75]
-],
-back:[
+["Dumbbell Hammer Curl","biceps",3,12,75],
+["Dumbbell Curl","biceps",3,10,75],
 ["Bowflex Seated Row","back",3,12,120],
 ["Landmine Row","back",3,10,120],
+["One-Arm Supported Dumbbell Row","back",3,10,90],
+["Bowflex Lat Pulldown","back",3,12,120],
 ["Dumbbell Shrugs","traps",3,12,90],
-["Dumbbell Curl","biceps",3,12,75]
-],
-legs:[
-["Goblet Squat","quads",3,12,120],
-["Landmine Squat","quads",3,10,120],
+["Trap-Bar Shrugs","traps",3,10,120],
+["Goblet Squat","legs",3,12,120],
+["Landmine Squat","legs",3,10,120],
+["Dumbbell Squat","legs",3,10,120],
 ["Dumbbell Split Squat","legs",3,10,90],
-["Dead Bug","core",3,10,60],
-["Bird Dog","core",2,10,60]
-],
-arms:[
+["Trap-Bar Deadlift","legs",3,8,180],
+["Glute Bridge","legs",3,12,75],
+["Standing Calf Raise","legs",3,15,60],
 ["Dumbbell Lateral Raise","shoulders",3,12,75],
-["Hammer Curl","biceps",3,12,75],
-["Bowflex Triceps Pushdown","triceps",3,12,75],
-["Dumbbell Shrugs","traps",3,12,90]
-],
-core:[
 ["Dead Bug","core",3,10,60],
 ["Bird Dog","core",3,10,60],
-["Bowflex Pallof Press","core",3,10,60]
-]
+["Bowflex Pallof Press","core",3,10,60],
+["Modified Plank","core",3,30,60]
+];
+const groups={
+chest:["chest","triceps"],
+back:["back","biceps","traps"],
+legs:["legs","core"],
+arms:["shoulders","biceps","triceps","traps"],
+core:["core"]
 };
-let current=[],rest=0,interval=null;
-let history=JSON.parse(localStorage.getItem("ironHistory")||"[]");
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("ironHistory",JSON.stringify(history))}
-function nextFocus(){
-const keys=["chest","back","legs","arms","core"];
-const recent=history.slice(-5).map(x=>x.focus);
-return keys.find(k=>!recent.includes(k))||keys[history.length%keys.length];
+let db={history:[],progress:{},lastMuscle:{},active:null};
+let remaining=0,timerHandle=null;
+function load(){
+try{
+let saved=JSON.parse(localStorage.getItem(KEY));
+if(saved&&typeof saved==="object")db={...db,...saved};
+}catch(e){}
+prune();
 }
+function persist(){
+try{localStorage.setItem(KEY,JSON.stringify(db))}
+catch(e){alert("Local storage unavailable. Export a backup.");}
+}
+function prune(){
+let cutoff=Date.now()-30*DAY;
+db.history=db.history.filter(h=>new Date(h.date).getTime()>=cutoff);
+persist();
+}
+function today(){return new Date().toISOString().slice(0,10)}
+function focusAuto(){
+let choices=Object.keys(groups);
+let recent=db.history.slice(-8);
+let score=choices.map(f=>{
+let muscles=groups[f];
+let n=recent.reduce((sum,h)=>sum+
+(h.exercises||[]).filter(e=>muscles.includes(e.muscle)).length,0);
+let last=Math.max(0,...muscles.map(m=>db.lastMuscle[m]||0));
+let hours=last?(Date.now()-last)/3600000:999;
+return {f,score:n*2+(hours<48?8:0)+(hours<24?12:0)};
+});
+score.sort((a,b)=>a.score-b.score);
+return score[0].f;
+}
+function makeExercise(template){
+let [name,muscle,sets,reps,rest]=template;
+let old=db.progress[name]||{};
+return {name,muscle,sets,reps,rest,
+weight:old.weight||0,
+done:[],mode:"traditional"};
+}
+function estimate(e){
+let work=e.sets*e.reps*4/60;
+let rest=(e.sets-1)*e.rest/60;
+return work+rest+2;
+}
+function current(){return db.active}
+function saveActive(){persist()}
 function generate(){
-let total=+$("total").value;
-let wt=+$("weights").value;
-let cd=+$("cardio").value;
-if(total<0||wt<0||cd<0||wt+cd!==total){
-alert("Weights plus cardio must equal total time.");return;
+let total=+$("total").value,wt=+$("weights").value,cd=+$("cardio").value;
+if([total,wt,cd].some(x=>!Number.isFinite(x)||x<0)||wt+cd!==total||total>240){
+alert("Weights and cardio must add up to your total available time (0–240 minutes).");return;
 }
+if(db.active&&!confirm("Replace your unfinished workout?"))return;
 let focus=$("focus").value;
-if(focus==="auto")focus=nextFocus();
+if(focus==="auto")focus=focusAuto();
 let style=$("style").value;
-if(style==="adaptive")style=wt<=35?"superset":"traditional";
-if($("session").value==="second"&&$("focus").value==="auto"){
-focus="core";
+if(style==="adaptive")style=wt<=40?"superset":"traditional";
+let symptoms=$("symptoms").value;
+if(symptoms==="worse"){
+alert("Worsening pain or instability: do not generate strenuous lifting. Consider medical reassessment.");return;
 }
-current=[];
-let elapsed=0;
-for(let item of library[focus]){
-let [name,muscle,sets,reps,restSec]=item;
-let estimated=sets*(reps*4/60+restSec/60)+2;
-if(elapsed+estimated>wt)break;
-elapsed+=estimated;
-current.push({name,muscle,sets,reps,restSec,weight:0,done:[]});
+let list=exercises.filter(e=>groups[focus].includes(e[1]));
+let chosen=[],used=0;
+for(let e of list){
+let item=makeExercise(e);
+if(symptoms==="mild")item.sets=Math.min(item.sets,2);
+if($("energy").value==="low")item.sets=Math.min(item.sets,2);
+let cost=estimate(item);
+if(used+cost>wt)continue;
+chosen.push(item);used+=cost;
 }
-if(wt>0&&current.length===0){
-alert("Not enough time for this workout. Increase weight-training time.");return;
+if(wt>0&&!chosen.length){
+alert("Not enough lifting time for this selection. Try more minutes or a cardio-only session.");return;
 }
-$("workout").hidden=false;
-$("workoutTitle").textContent=focus.toUpperCase()+" — "+style.toUpperCase();
-$("workoutInfo").textContent=wt+" min weights | "+cd+" min cardio | Estimated lifting time "+Math.ceil(elapsed)+" min";
-$("cardioPlan").textContent=cd?cd+" minutes of treadmill walking or shoulder-tolerated rowing.":"No cardio scheduled.";
-$("cardioDone").checked=false;
-render();
-$("workout").scrollIntoView({behavior:"smooth"});
+if(style==="superset")chosen.forEach((e,i)=>e.mode=i%2?"superset B":"superset A");
+db.active={
+id:Date.now(),date:new Date().toISOString(),
+focus,style,total,wt,cd,
+session:$("session").value,
+symptoms,exercises:chosen,cardioDone:false
+};
+saveActive();render();$("active").scrollIntoView({behavior:"smooth"});
 }
 function render(){
-const area=$("exercises");area.innerHTML="";
-current.forEach((e,i)=>{
-let div=document.createElement("div");div.className="exercise";
-let title=document.createElement("h3");title.textContent=e.name+" ";
+let a=current();
+$("active").hidden=!a;
+if(!a){showHistory();return}
+$("workoutTitle").textContent=a.focus.toUpperCase()+" · "+a.style.toUpperCase();
+$("summary").textContent=a.wt+" min weights · "+a.cd+" min cardio · "+a.session+" session";
+$("cardioPlan").textContent=a.cd?
+a.cd+" minutes: treadmill walking, or rowing if your shoulder tolerates it.":"No cardio scheduled.";
+$("cardioDone").checked=!!a.cardioDone;
+$("cardioDone").onchange=()=>{a.cardioDone=$("cardioDone").checked;saveActive()};
+let area=$("exercises");area.innerHTML="";
+let done=0,total=0;
+a.exercises.forEach((e,i)=>{
+let box=document.createElement("div");box.className="exercise";
+let heading=document.createElement("h3");
+heading.textContent=(i+1)+". "+e.name+" ";
 let link=document.createElement("a");
-link.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(e.name+" exercise proper form");
-link.target="_blank";link.rel="noopener noreferrer";
-link.textContent="📷";link.title="View exercise pictures";
-title.append(link);div.append(title);
+link.textContent="📷";link.target="_blank";link.rel="noopener noreferrer";
+link.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(e.name+" exercise demonstration");
+link.title="View exercise pictures";
+heading.append(link);box.append(heading);
 let p=document.createElement("p");p.className="small";
-p.textContent=e.sets+" sets × "+e.reps+" reps | Rest "+e.restSec+" sec";
-div.append(p);
+p.textContent=e.muscle+" · "+e.mode+" · Rest "+e.rest+" sec";
+box.append(p);
 let row=document.createElement("div");row.className="row";
-row.innerHTML='<label>Weight (lb)</label>';
-let inp=document.createElement("input");inp.type="number";inp.min=0;
-inp.value=e.weight;inp.onchange=()=>e.weight=+inp.value;
-row.append(inp);div.append(row);
+let w=document.createElement("input");w.type="number";w.min="0";w.step="0.5";w.value=e.weight;
+w.setAttribute("aria-label","Weight in pounds");
+w.onchange=()=>{e.weight=Math.max(0,+w.value||0);saveActive()};
+let r=document.createElement("input");r.type="number";r.min="15";r.max="300";r.value=e.rest;
+r.setAttribute("aria-label","Rest seconds");
+r.onchange=()=>{e.rest=Math.max(15,+r.value||60);saveActive()};
+let wl=document.createElement("span");wl.textContent="Weight lb";
+let rl=document.createElement("span");rl.textContent="Rest sec";
+row.append(wl,w,rl,r);box.append(row);
 for(let s=0;s<e.sets;s++){
-let label=document.createElement("p");label.textContent="Set "+(s+1);
-div.append(label);
-let repRow=document.createElement("div");
-for(let r=0;r<e.reps;r++){
-let key=s+"-"+r;
+let set=document.createElement("div");set.className="set";
+let title=document.createElement("p");title.textContent="Set "+(s+1);
+set.append(title);
+for(let rep=0;rep<e.reps;rep++){
+total++;
+let key=s+"-"+rep;
+if(e.done.includes(key))done++;
 let b=document.createElement("button");
 b.className="rep"+(e.done.includes(key)?" done":"");
-b.textContent=e.done.includes(key)?"✓":r+1;
+b.textContent=e.done.includes(key)?"✓":rep+1;
+b.setAttribute("aria-label","Set "+(s+1)+" rep "+(rep+1));
 b.onclick=()=>{
 if(e.done.includes(key))e.done=e.done.filter(x=>x!==key);
 else{
 e.done.push(key);
-if(e.done.filter(x=>x.startsWith(s+"-")).length===e.reps&&s<e.sets-1)
-startRest(e.restSec);
+if(e.done.filter(k=>k.startsWith(s+"-")).length===e.reps&&s<e.sets-1)
+startRest(e.rest);
 }
-render();
+saveActive();render();
 };
-repRow.append(b);
+set.append(b);
 }
-div.append(repRow);
+box.append(set);
 }
-area.append(div);
+let remove=document.createElement("button");
+remove.className="alt";remove.textContent="Remove Exercise";
+remove.onclick=()=>{if(confirm("Remove this exercise?")){a.exercises.splice(i,1);saveActive();render()}};
+box.append(remove);area.append(box);
 });
+$("progress").style.width=(total?100*done/total:0)+"%";
+$("progressText").textContent=done+" / "+total+" reps completed";
+let used=a.exercises.reduce((n,e)=>n+estimate(e),0);
+$("warning").textContent="Estimated weights time: "+Math.ceil(used)+" minutes. "+
+(used>a.wt?"You've exceeded your planned lifting time. Consider recovery before adding more.":"You can add more exercises or finish whenever you're ready.");
+showHistory();
 }
-function showTimer(){
-$("timer").textContent=String(Math.floor(rest/60)).padStart(2,"0")+":"+String(rest%60).padStart(2,"0");
+function addRecommended(){
+let a=current();if(!a)return;
+let counts={};
+a.exercises.forEach(e=>counts[e.muscle]=(counts[e.muscle]||0)+e.sets);
+let candidates=exercises.filter(e=>groups[a.focus].includes(e[1]));
+candidates.sort((x,y)=>{
+let cx=(counts[x[1]]||0)*3+(a.exercises.some(e=>e.name===x[0])?10:0);
+let cy=(counts[y[1]]||0)*3+(a.exercises.some(e=>e.name===y[0])?10:0);
+return cx-cy;
+});
+let item=makeExercise(candidates[0]);
+if(a.style==="superset")item.mode="superset";
+a.exercises.push(item);saveActive();render();
+}
+function addManual(){
+let name=$("manual").value;
+let template=exercises.find(e=>e[0]===name);
+if(!template||!current())return;
+current().exercises.push(makeExercise(template));
+saveActive();render();
 }
 function startRest(seconds=90){
-clearInterval(interval);rest=seconds;showTimer();
-interval=setInterval(()=>{
-rest=Math.max(0,rest-1);showTimer();
-if(rest===0)clearInterval(interval);
+clearInterval(timerHandle);remaining=seconds;showTimer();
+timerHandle=setInterval(()=>{
+remaining=Math.max(0,remaining-1);showTimer();
+if(!remaining)clearInterval(timerHandle);
 },1000);
 }
-function stopRest(){clearInterval(interval);rest=0;showTimer()}
+function showTimer(){
+$("timer").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+
+String(remaining%60).padStart(2,"0");
+}
+function pauseRest(){clearInterval(timerHandle)}
+function skipRest(){clearInterval(timerHandle);remaining=0;showTimer()}
 function finish(){
-if(!current.length&&!+$("cardio").value)return;
-history.push({
-date:new Date().toISOString(),
-focus:$("workoutTitle").textContent.split(" — ")[0].toLowerCase(),
-session:$("session").value,
-weightsMinutes:+$("weights").value,
-cardioMinutes:+$("cardio").value,
-cardioDone:$("cardioDone").checked,
-exercises:current
+let a=current();if(!a)return;
+if(!confirm("Finish this workout and save your progress?"))return;
+let now=Date.now();
+a.exercises.forEach(e=>{
+let completed=e.done.length;
+if(!completed)return;
+let previous=db.progress[e.name]||{};
+db.progress[e.name]={
+weight:e.weight,
+reps:e.reps,
+sets:e.sets,
+bestWeight:Math.max(previous.bestWeight||0,e.weight),
+lastDate:a.date
+};
+db.lastMuscle[e.muscle]=now;
 });
-save();showHistory();$("workout").hidden=true;stopRest();
-alert("Workout saved on this device!");
+db.history.push(a);
+db.active=null;prune();skipRest();render();
+alert("Workout saved locally on this device!");
 }
 function showHistory(){
 $("history").innerHTML="";
-history.slice().reverse().slice(0,20).forEach(h=>{
+db.history.slice().reverse().slice(0,30).forEach(h=>{
 let p=document.createElement("p");
-p.textContent=new Date(h.date).toLocaleDateString()+" — "+h.focus+" — "+h.exercises.length+" exercises";
+p.className="small";
+p.textContent=new Date(h.date).toLocaleDateString()+" · "+h.focus+
+" · "+h.exercises.length+" exercises · "+h.wt+" min weights / "+h.cd+" min cardio";
 $("history").append(p);
+});
+$("progression").innerHTML="";
+Object.entries(db.progress).forEach(([name,p])=>{
+let line=document.createElement("p");line.className="small";
+line.textContent=name+" · Last "+p.weight+" lb · Best "+p.bestWeight+" lb";
+$("progression").append(line);
 });
 }
 function exportData(){
-const blob=new Blob([JSON.stringify(history,null,2)],{type:"application/json"});
-const a=document.createElement("a");
-a.href=URL.createObjectURL(blob);a.download="iron-rotation-backup.json";a.click();
+let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="smitty-built-backup.json";a.click();
 setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-showHistory();
+function restoreData(event){
+let file=event.target.files[0];if(!file)return;
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let obj=JSON.parse(reader.result);
+if(!Array.isArray(obj.history)||typeof obj.progress!=="object")throw Error();
+if(!confirm("Replace local workout records with this backup?"))return;
+db={history:obj.history,progress:obj.progress,
+lastMuscle:obj.lastMuscle||{},active:obj.active||null};
+prune();render();
+}catch(e){alert("Invalid backup file.");}
+};
+reader.readAsText(file);
+}
+exercises.forEach(e=>{
+let opt=document.createElement("option");
+opt.value=e[0];opt.textContent=e[0];$("manual").append(opt);
+});
+load();render();
 </script>
 </body>
 </html>
