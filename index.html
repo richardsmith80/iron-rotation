@@ -1,429 +1,86 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Smitty Built</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#f1f5f9;font:16px system-ui,Arial}
-header{background:#15243a;padding:22px;text-align:center}
-h1{margin:0;color:#60a5fa;font-size:30px}
-header p{margin:5px;color:#cbd5e1}
-main{max-width:750px;margin:auto;padding:14px 14px 80px}
-.card{background:#17243a;border:1px solid #334155;border-radius:15px;padding:17px;margin:15px 0}
-h2{font-size:20px;margin:5px 0 15px}
-h3{font-size:17px;margin:8px 0}
-label{display:block;margin:12px 0 5px}
-input,select{background:#0b1220;color:white;border:1px solid #64748b;border-radius:8px;padding:11px;font-size:16px;width:100%}
-input[type=checkbox]{width:auto;transform:scale(1.3)}
-button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5}
-.full{width:100%;margin:8px 0;font-weight:600}
-.alt{background:#334155}
-.green{background:#15803d}
-.red{background:#9f3030}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.small{font-size:13px;color:#cbd5e1}
-.exercise{background:#22324c;padding:14px;border-radius:12px;margin:12px 0}
-.rep{width:42px;height:43px;margin:3px;background:#334155}
-.rep.done{background:#15803d}
-.set{border-top:1px solid #475569;padding:9px 0}
-.timer{text-align:center;font-size:35px;font-weight:bold}
-.progress{background:#334155;border-radius:10px;height:10px;overflow:hidden}
-.fill{background:#22c55e;height:100%}
-.pill{display:inline-block;background:#334155;border-radius:20px;padding:5px 10px;font-size:12px}
-a{color:#93c5fd}
-[hidden]{display:none!important}
-</style>
-</head>
-<body>
-<header>
-<h1>SMITTY BUILT</h1>
-<p>Adaptive Strength & Conditioning</p>
-</header>
-<main>
-
-<section class="card">
-<h2>Build Today's Workout</h2>
-<p class="small">Target start: November 30, 2026</p>
-<label>Total available minutes</label>
-<input id="total" type="number" min="0" max="240" value="75">
-<label>Minutes for weights</label>
-<input id="weights" type="number" min="0" max="240" value="50">
-<label>Minutes for cardio</label>
-<input id="cardio" type="number" min="0" max="240" value="25">
-<label>Muscle target</label>
-<select id="focus">
-<option value="auto">Auto Select</option>
-<option value="chest">Chest + Triceps</option>
-<option value="back">Back + Biceps + Traps</option>
-<option value="legs">Legs + Core</option>
-<option value="arms">Shoulders + Arms + Traps</option>
-<option value="core">Core + Conditioning</option>
-</select>
-<label>Workout style</label>
-<select id="style">
-<option value="adaptive">Adaptive</option>
-<option value="traditional">Traditional</option>
-<option value="superset">Supersets</option>
-</select>
-<label>Session</label>
-<select id="session">
-<option value="first">First workout today</option>
-<option value="second">Additional workout today</option>
-</select>
-<label>Energy / recovery</label>
-<select id="energy">
-<option value="normal">Normal</option>
-<option value="high">High</option>
-<option value="low">Low / tired</option>
-</select>
-<label>Shoulder or back symptoms today?</label>
-<select id="symptoms">
-<option value="none">No unusual symptoms</option>
-<option value="mild">Mild discomfort</option>
-<option value="worse">Worsening pain or instability</option>
-</select>
-<button class="full" onclick="generate()">Generate Workout</button>
-<p class="small">No barbell back squats or straight overhead pressing. Stop movements that cause worsening pain, instability, or neurological symptoms.</p>
-</section>
-
-<section id="active" class="card" hidden>
-<h2 id="workoutTitle">Active Workout</h2>
-<p id="summary" class="small"></p>
-<div class="progress"><div id="progress" class="fill" style="width:0%"></div></div>
-<p id="progressText" class="small"></p>
-<div id="exercises"></div>
-<h2>Rest Timer</h2>
-<div id="timer" class="timer">00:00</div>
-<div class="row">
-<button onclick="startRest()">Start</button>
-<button class="alt" onclick="pauseRest()">Pause</button>
-<button class="alt" onclick="skipRest()">Skip</button>
-</div>
-<h2>Add More Training</h2>
-<button class="full" onclick="addRecommended()">Generate Next Exercise</button>
-<label>Or choose your own exercise</label>
-<select id="manual"></select>
-<button class="full alt" onclick="addManual()">Add Selected Exercise</button>
-<p id="warning" class="small"></p>
-<h2>Cardio</h2>
-<p id="cardioPlan"></p>
-<label><input type="checkbox" id="cardioDone" onchange="persist()"> Cardio completed</label>
-<button class="full green" onclick="finish()">Finish & Save Workout</button>
-<button class="full alt" onclick="exportData()">Export Backup</button>
-</section>
-
-<section class="card">
-<h2>Training History</h2>
-<div id="history"></div>
-<h2>Progression Memory</h2>
-<div id="progression"></div>
-<button class="full alt" onclick="exportData()">Backup My Records</button>
-<label>Restore backup</label>
-<input type="file" accept=".json" id="restore" onchange="restoreData(event)">
-<p class="small">Workout records stay on this device. Detailed history is retained for 30 days; compact progression summaries remain longer.</p>
-</section>
-
-<section class="card">
-<h2>Exercise Guides</h2>
-<p class="small">Tap the camera icon beside any exercise to search for demonstration pictures. Exercise descriptions are not medical clearance.</p>
-<p><a target="_blank" rel="noopener" href="https://www.acsm.org/">American College of Sports Medicine</a></p>
-<p><a target="_blank" rel="noopener" href="https://exrx.net/Lists/Directory">ExRx Exercise Directory</a></p>
-</section>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const KEY="smittyBuiltV1";
-const DAY=86400000;
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>Smitty Built</title><style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#eef4ff;background:#0b1220}*{box-sizing:border-box}body{margin:0}header{padding:22px 16px;background:#15243a;border-bottom:1px solid #314158}main{max-width:850px;margin:auto;padding:14px 14px 70px}h1{margin:0;font-size:30px;letter-spacing:.02em}h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}.muted,small{color:#b7c6d9}.muted{font-size:14px}.card{background:#17253b;border:1px solid #30425a;border-radius:15px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}label{display:block;font-size:14px;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;background:#0c1728;color:white;border:1px solid #63768f;border-radius:9px;padding:11px;min-height:43px}input[type=checkbox]{width:auto;min-height:0;transform:scale(1.25)}button{border:0;border-radius:10px;padding:12px 14px;background:#3375e8;color:white;font-weight:650;cursor:pointer;min-height:44px}button.secondary{background:#354a65}button.outline{background:transparent;border:1px solid #7286a0}button.warn{background:#874c29}.full{width:100%}.exercise{padding:14px;background:#22344e;border-radius:12px;margin:12px 0}.rep{min-width:43px;margin:4px 4px 4px 0;background:#41536b}.rep.done{background:#17784d}.pill{background:#304866;border-radius:20px;padding:5px 9px;font-size:12px}.progress{height:9px;background:#3b4a60;border-radius:8px;overflow:hidden}.progress>div{height:100%;background:#4bca91}.set{border-top:1px solid #40536b;margin-top:10px;padding-top:10px}.timer{font-size:35px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}.notice{border-left:3px solid #e9b65c;padding:10px;background:#333046;color:#f5e7c6;border-radius:6px;margin:10px 0}a{color:#9cc9ff}.hidden{display:none!important}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1}.fine{font-size:12px;color:#b5c5d8}hr{border:0;border-top:1px solid #40536b;margin:18px 0}@media(max-width:430px){.grid{grid-template-columns:1fr}header h1{font-size:26px}.card{padding:13px}}
+</style></head><body><header><div style="max-width:850px;margin:auto"><h1>SMITTY BUILT</h1><div class="muted">Adaptive strength + conditioning · Expanded exercise rotation</div></div></header><main>
+<section class="card"><h2>Build today's workout</h2><div class="grid"><div><label for="total">Total workout (minutes)</label><input id="total" type="number" min="5" max="240" step="5" value="75"></div><div><label for="weights">Weights (minutes)</label><input id="weights" type="number" min="0" max="240" step="5" value="45"><div class="fine" id="cardioAuto" aria-live="polite">30 minutes automatically reserved for cardio</div></div><div><label for="focus">Muscle target</label><select id="focus"><option value="auto">Auto Select</option><option value="chest">Chest + Triceps</option><option value="back">Back + Biceps + Traps</option><option value="legs">Legs + Core</option><option value="shoulders">Shoulders + Arms</option><option value="core">Core + Conditioning</option></select></div><div><label for="mode">Training mode</label><select id="mode"><option value="adaptive">Adaptive</option><option value="traditional">Traditional</option><option value="superset">Supersets</option></select></div><div><label for="session">Session</label><select id="session"><option value="first">First workout today</option><option value="second">Additional workout today</option></select></div><div><label for="energy">Readiness</label><select id="energy"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low / sore</option></select></div></div><label for="symptoms">Shoulder / back symptoms today</label><select id="symptoms"><option value="none">No new symptoms</option><option value="mild">Mild discomfort — lighter choices</option><option value="worse">Worsening pain / instability — no lifting recommendation</option></select><p class="fine">No barbell back squats or straight overhead presses. A tolerated movement can still require modification. Stop for worsening pain, instability, numbness or weakness and seek medical guidance.</p><button class="full" id="generate">Generate workout</button></section>
+<section class="card hidden" id="active"><div class="row between"><h2 id="activeTitle">Active workout</h2><span class="pill" id="timeLabel"></span></div><p class="muted" id="sessionInfo"></p><div class="card" style="margin:10px 0;background:#0f2238"><div class="row between"><strong id="repCount">0 of 0 reps completed</strong><span class="pill" id="repPercent">0%</span></div><div class="progress" role="progressbar" aria-label="Workout repetition progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="repProgress"><div id="repFill" style="width:0%"></div></div><p class="fine">Each tap records one completed rep. The total changes when you add or remove sets and exercises.</p></div><div class="notice hidden" id="volumeWarning"></div><div id="exerciseList"></div><div class="toolbar"><button id="next">✨ Generate next exercise</button><button id="choose" class="secondary">+ Choose exercise</button></div><div id="chooser" class="hidden"><label for="manual">Exercise library</label><select id="manual"></select><button id="addManual" class="secondary full">Add selected exercise</button></div><hr><h3>Rest countdown</h3><div class="timer" id="timer">00:00</div><div class="toolbar"><button id="pauseRest" class="secondary">Pause / resume</button><button id="skipRest" class="outline">Skip</button></div><hr><h3>Cardio</h3><p id="cardioPlan" class="muted"></p><label class="row"><input type="checkbox" id="cardioDone"> Cardio completed</label><button class="full" id="finish" style="margin-top:16px;background:#14815c">✓ Finish workout & save</button><button class="full outline" id="discard" style="margin-top:8px">Discard unfinished workout</button></section>
+<section class="card"><h2>Progress & history</h2><div id="stats" class="muted"></div><div id="history"></div><hr><div class="toolbar"><button class="secondary" id="export">Export backup</button><button class="secondary" id="importButton">Restore backup</button></div><input class="hidden" type="file" id="importFile" accept="application/json,.json"><p class="fine">Detailed completed workouts are retained for 30 days. Rotation favors less-recently-used exercises while preserving load progression. Compact exercise progress and muscle training dates remain. Records stay in this browser only; clearing website data or removing the web app can erase them. Back up occasionally.</p></section>
+<section class="card"><h2>Exercise resources</h2><p class="muted">Tap the 📷 button beside any exercise to search for form pictures. External examples are not individualized medical guidance.</p><p><a href="https://www.bowflex.com/customer-service/manuals.html" target="_blank" rel="noopener">Bowflex manuals</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener">ACSM progression guidance</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/39903375/" target="_blank" rel="noopener">Superset review</a></p></section>
+</main><script>
+'use strict';
+const KEY='smitty-built-v1',LEGACY='ironHistory',DAY=86400000;
 const exercises=[
-["Machine Chest Press","chest",3,10,120],
-["Dumbbell Floor Press","chest",3,10,120],
-["Bowflex Chest Press","chest",3,12,90],
-["Bowflex Triceps Pushdown","triceps",3,12,75],
-["Dumbbell Hammer Curl","biceps",3,12,75],
-["Dumbbell Curl","biceps",3,10,75],
-["Bowflex Seated Row","back",3,12,120],
-["Landmine Row","back",3,10,120],
-["One-Arm Supported Dumbbell Row","back",3,10,90],
-["Bowflex Lat Pulldown","back",3,12,120],
-["Dumbbell Shrugs","traps",3,12,90],
-["Trap-Bar Shrugs","traps",3,10,120],
-["Goblet Squat","legs",3,12,120],
-["Landmine Squat","legs",3,10,120],
-["Dumbbell Squat","legs",3,10,120],
-["Dumbbell Split Squat","legs",3,10,90],
-["Trap-Bar Deadlift","legs",3,8,180],
-["Glute Bridge","legs",3,12,75],
-["Standing Calf Raise","legs",3,15,60],
-["Dumbbell Lateral Raise","shoulders",3,12,75],
-["Dead Bug","core",3,10,60],
-["Bird Dog","core",3,10,60],
-["Bowflex Pallof Press","core",3,10,60],
-["Modified Plank","core",3,30,60]
+{id:'machine_press',name:'Machine Chest Press',group:'chest',secondary:['triceps'],sets:3,reps:10,rest:120,kind:'compound'},
+{id:'floor_press',name:'Neutral-Grip Dumbbell Floor Press',group:'chest',secondary:['triceps'],sets:3,reps:10,rest:120,kind:'compound'},
+{id:'pushdown',name:'Bowflex Triceps Pushdown',group:'triceps',sets:3,reps:12,rest:75,kind:'isolation'},
+{id:'row',name:'Bowflex Seated Row',group:'back',secondary:['traps','biceps'],sets:3,reps:12,rest:120,kind:'compound'},
+{id:'landmine_row',name:'Landmine Row',group:'back',secondary:['traps','biceps'],sets:3,reps:10,rest:120,kind:'compound'},
+{id:'pulldown',name:'Bowflex Lat Pulldown',group:'back',secondary:['biceps'],sets:3,reps:10,rest:120,kind:'compound'},
+{id:'curl',name:'Dumbbell Hammer Curl',group:'biceps',sets:3,reps:12,rest:75,kind:'isolation'},
+{id:'curl2',name:'Dumbbell Supinated Curl',group:'biceps',sets:3,reps:10,rest:75,kind:'isolation'},
+{id:'shrug',name:'Dumbbell Shrug',group:'traps',sets:3,reps:12,rest:90,kind:'isolation'},
+{id:'trap_shrug',name:'Trap-Bar Shrug',group:'traps',sets:3,reps:10,rest:120,kind:'compound'},
+{id:'goblet',name:'Goblet Squat',group:'legs',sets:3,reps:10,rest:120,kind:'compound'},
+{id:'landmine_squat',name:'Landmine Squat',group:'legs',sets:3,reps:10,rest:120,kind:'compound'},
+{id:'db_squat',name:'Dumbbell Squat',group:'legs',sets:3,reps:10,rest:120,kind:'compound'},
+{id:'split',name:'Dumbbell Split Squat / Lunge',group:'legs',sets:3,reps:10,rest:120,kind:'compound'},
+{id:'trap_deadlift',name:'Trap-Bar Deadlift',group:'legs',secondary:['traps'],sets:3,reps:8,rest:180,kind:'compound'},
+{id:'bridge',name:'Glute Bridge',group:'legs',sets:3,reps:12,rest:90,kind:'isolation'},
+{id:'deadbug',name:'Dead Bug',group:'core',sets:3,reps:10,rest:60,kind:'isolation'},
+{id:'birddog',name:'Bird Dog',group:'core',sets:3,reps:10,rest:60,kind:'isolation'},
+{id:'pallof',name:'Bowflex Pallof Press',group:'core',sets:3,reps:10,rest:60,kind:'isolation'},
+{id:'lateral',name:'Light Dumbbell Lateral Raise',group:'shoulders',sets:3,reps:12,rest:75,kind:'isolation'}
 ];
-const groups={
-chest:["chest","triceps"],
-back:["back","biceps","traps"],
-legs:["legs","core"],
-arms:["shoulders","biceps","triceps","traps"],
-core:["core"]
-};
-let db={history:[],progress:{},lastMuscle:{},active:null};
-let remaining=0,timerHandle=null;
-function load(){
-try{
-let saved=JSON.parse(localStorage.getItem(KEY));
-if(saved&&typeof saved==="object")db={...db,...saved};
-}catch(e){}
-prune();
+
+// Extended rotation library; original IDs retained for progression compatibility.
+exercises.push(...[{"id":"v2_barbell_flat_bench_press","name":"Barbell Flat Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_barbell_incline_bench_press","name":"Barbell Incline Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_barbell_decline_bench_press","name":"Barbell Decline Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_flat_bench_press","name":"Dumbbell Flat Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_incline_bench_press","name":"Dumbbell Incline Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_decline_bench_press","name":"Dumbbell Decline Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_lever_chest_press","name":"Lever Chest Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_lever_incline_chest_press","name":"Lever Incline Chest Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_lever_decline_chest_press","name":"Lever Decline Chest Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_smith_machine_bench_press","name":"Smith Machine Bench Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_smith_machine_incline_press","name":"Smith Machine Incline Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_cable_standing_chest_press","name":"Cable Standing Chest Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_cable_chest_fly","name":"Cable Chest Fly","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_low_to_high_cable_fly","name":"Low-to-High Cable Fly","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_high_to_low_cable_fly","name":"High-to-Low Cable Fly","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_pec_deck_fly","name":"Pec Deck Fly","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_dumbbell_chest_fly","name":"Dumbbell Chest Fly","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_incline_dumbbell_fly","name":"Incline Dumbbell Fly","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_push_up","name":"Push-Up","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_incline_push_up","name":"Incline Push-Up","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_close_grip_push_up","name":"Close-Grip Push-Up","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_landmine_chest_press","name":"Landmine Chest Press","group":"chest","secondary":["triceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_single_arm_cable_chest_press","name":"Single-Arm Cable Chest Press","group":"chest","secondary":["triceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_chest_supported_dumbbell_row","name":"Chest-Supported Dumbbell Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_single_arm_dumbbell_row","name":"Single-Arm Dumbbell Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_barbell_bent_over_row","name":"Barbell Bent-Over Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_t_bar_row","name":"T-Bar Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_cable_wide_grip_row","name":"Cable Wide-Grip Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_cable_neutral_grip_row","name":"Cable Neutral-Grip Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_machine_high_row","name":"Machine High Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_lever_seated_row","name":"Lever Seated Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_lever_lat_pulldown","name":"Lever Lat Pulldown","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_close_grip_lat_pulldown","name":"Close-Grip Lat Pulldown","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_wide_grip_lat_pulldown","name":"Wide-Grip Lat Pulldown","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_straight_arm_cable_pulldown","name":"Straight-Arm Cable Pulldown","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_assisted_pull_up","name":"Assisted Pull-Up","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_inverted_row","name":"Inverted Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_reverse_grip_lat_pulldown","name":"Reverse-Grip Lat Pulldown","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_pullover","name":"Dumbbell Pullover","group":"back","secondary":["biceps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_single_arm_row","name":"Cable Single-Arm Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_landmine_meadows_row","name":"Landmine Meadows Row","group":"back","secondary":["biceps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_curtsy_lunge","name":"Curtsy Lunge","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_reverse_lunge","name":"Reverse Lunge","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_walking_dumbbell_lunge","name":"Walking Dumbbell Lunge","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_bulgarian_split_squat","name":"Bulgarian Split Squat","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_step_up","name":"Dumbbell Step-Up","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_leg_press","name":"Leg Press","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_single_leg_leg_press","name":"Single-Leg Leg Press","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_hack_squat_machine","name":"Hack Squat Machine","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_lever_squat","name":"Lever Squat","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_leg_extension","name":"Leg Extension","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_seated_leg_curl","name":"Seated Leg Curl","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_lying_leg_curl","name":"Lying Leg Curl","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_romanian_dumbbell_deadlift","name":"Romanian Dumbbell Deadlift","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_barbell_romanian_deadlift","name":"Barbell Romanian Deadlift","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_hip_thrust","name":"Hip Thrust","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_single_leg_glute_bridge","name":"Single-Leg Glute Bridge","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_glute_kickback","name":"Cable Glute Kickback","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_standing_calf_raise","name":"Standing Calf Raise","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_seated_calf_raise","name":"Seated Calf Raise","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_sumo_dumbbell_squat","name":"Sumo Dumbbell Squat","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_lateral_lunge","name":"Dumbbell Lateral Lunge","group":"legs","secondary":["core"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_banded_lateral_walk","name":"Banded Lateral Walk","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_fire_hydrant","name":"Fire Hydrant","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_clamshell","name":"Clamshell","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_side_lying_hip_abduction","name":"Side-Lying Hip Abduction","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_hip_abduction","name":"Cable Hip Abduction","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_frog_pump","name":"Frog Pump","group":"legs","secondary":["core"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_serve_the_platter_raise","name":"Serve-the-Platter Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_dumbbell_front_raise","name":"Dumbbell Front Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_dumbbell_scaption_raise","name":"Dumbbell Scaption Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_lateral_raise","name":"Cable Lateral Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_machine_lateral_raise","name":"Machine Lateral Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_lean_away_lateral_raise","name":"Lean-Away Lateral Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_rear_delt_cable_fly","name":"Rear-Delt Cable Fly","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_reverse_pec_deck","name":"Reverse Pec Deck","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_bent_over_dumbbell_reverse_fly","name":"Bent-Over Dumbbell Reverse Fly","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_face_pull","name":"Face Pull","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_y_raise","name":"Cable Y Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_landmine_single_arm_press","name":"Landmine Single-Arm Press","group":"shoulders","secondary":["traps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_external_rotation","name":"Dumbbell External Rotation","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_external_rotation","name":"Cable External Rotation","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_plate_front_raise","name":"Plate Front Raise","group":"shoulders","secondary":["traps"],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_dumbbell_arnold_press","name":"Dumbbell Arnold Press","group":"shoulders","secondary":["traps"],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_ez_bar_curl","name":"EZ-Bar Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_barbell_curl","name":"Barbell Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_incline_dumbbell_curl","name":"Incline Dumbbell Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_concentration_curl","name":"Concentration Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_curl","name":"Cable Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_preacher_curl","name":"Preacher Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_machine_preacher_curl","name":"Machine Preacher Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cross_body_hammer_curl","name":"Cross-Body Hammer Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_reverse_ez_bar_curl","name":"Reverse EZ-Bar Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_spider_curl","name":"Spider Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_bayesian_cable_curl","name":"Bayesian Cable Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_alternating_dumbbell_curl","name":"Alternating Dumbbell Curl","group":"biceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_rope_pushdown","name":"Cable Rope Pushdown","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_straight_bar_pushdown","name":"Cable Straight-Bar Pushdown","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_single_arm_cable_pushdown","name":"Single-Arm Cable Pushdown","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_overhead_rope_extension","name":"Overhead Rope Extension","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_lying_dumbbell_triceps_extension","name":"Lying Dumbbell Triceps Extension","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_ez_bar_skull_crusher","name":"EZ-Bar Skull Crusher","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_close_grip_bench_press","name":"Close-Grip Bench Press","group":"triceps","secondary":[],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_dumbbell_triceps_kickback","name":"Dumbbell Triceps Kickback","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_reverse_grip_pushdown","name":"Reverse-Grip Pushdown","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_machine_triceps_extension","name":"Machine Triceps Extension","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cross_body_cable_extension","name":"Cross-Body Cable Extension","group":"triceps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_shrug","name":"Cable Shrug","group":"traps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_barbell_shrug","name":"Barbell Shrug","group":"traps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_smith_machine_shrug","name":"Smith Machine Shrug","group":"traps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_incline_bench_dumbbell_shrug","name":"Incline Bench Dumbbell Shrug","group":"traps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_farmer_carry","name":"Farmer Carry","group":"traps","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_trap_bar_farmer_carry","name":"Trap-Bar Farmer Carry","group":"traps","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_prone_y_raise","name":"Prone Y Raise","group":"traps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_face_pull_to_external_rotation","name":"Cable Face Pull to External Rotation","group":"traps","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_dead_bug_heel_tap","name":"Dead Bug Heel Tap","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_bird_dog_row","name":"Bird Dog Row","group":"core","secondary":[],"sets":3,"reps":10,"rest":120,"kind":"compound","timed":false},{"id":"v2_side_plank_hip_lift","name":"Side Plank Hip Lift","group":"core","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_front_plank","name":"Front Plank","group":"core","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_side_plank","name":"Side Plank","group":"core","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_reverse_crunch","name":"Reverse Crunch","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_cable_crunch","name":"Cable Crunch","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_hanging_knee_raise","name":"Hanging Knee Raise","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_captain_chair_knee_raise","name":"Captain Chair Knee Raise","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_pallof_press_hold","name":"Pallof Press Hold","group":"core","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_pallof_press_walkout","name":"Pallof Press Walkout","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_wood_chop_cable_high_to_low","name":"Wood Chop Cable High-to-Low","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_wood_chop_cable_low_to_high","name":"Wood Chop Cable Low-to-High","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_russian_twist","name":"Russian Twist","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_stability_ball_crunch","name":"Stability Ball Crunch","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_hollow_hold","name":"Hollow Hold","group":"core","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true},{"id":"v2_mountain_climber","name":"Mountain Climber","group":"core","secondary":[],"sets":3,"reps":12,"rest":75,"kind":"isolation","timed":false},{"id":"v2_bear_plank_shoulder_tap","name":"Bear Plank Shoulder Tap","group":"core","secondary":[],"sets":3,"reps":20,"rest":75,"kind":"isolation","timed":true}]);
+const groups=['chest','back','legs','shoulders','triceps','biceps','traps','core'];
+const focusMap={chest:['chest','triceps','core'],back:['back','biceps','traps'],legs:['legs','core'],shoulders:['shoulders','biceps','triceps','traps'],core:['core','legs']};
+const $=id=>document.getElementById(id);
+function blank(){return {history:[],progress:{},muscles:{},draft:null,settings:{weights:50,cardio:25}}}
+let state;try{state=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'null')||{});}catch{state=blank()}
+function prune(){const cutoff=Date.now()-30*DAY;state.history=(state.history||[]).filter(h=>new Date(h.date).getTime()>=cutoff);}
+function persist(){prune();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Local storage unavailable or full. Export a backup.')}}
+function est(e){return e.sets*e.reps*4/60+(e.sets-1)*e.rest/60+2}
+function chosenFocus(){const scores={};groups.forEach(g=>{const age=state.muscles[g]?Math.min(14,(Date.now()-new Date(state.muscles[g]).getTime())/DAY):14;scores[g]=age;});const priorities=['chest','back','legs','shoulders','core'];return priorities.sort((a,b)=>scores[b]-scores[a])[0]}
+function todayLoad(g){let n=0;const d=new Date().toDateString();for(const h of state.history||[])if(new Date(h.date).toDateString()===d)for(const e of h.exercises||[])if(e.group===g)n+=(e.done||[]).filter(x=>x.length>=e.reps).length;const draft=state.draft;if(draft)for(const e of draft.exercises)if(e.group===g)n+=(e.done||[]).filter(x=>x.length>=e.reps).length;return n}
+function score(e,d){
+ const last=state.progress[e.id]?.lastDate;
+ const daysSince=last?Math.max(0,(Date.now()-new Date(last).getTime())/DAY):999;
+ const used=d.exercises.some(x=>x.id===e.id);
+ const target=d.targets.includes(e.group);
+ const same=d.exercises.filter(x=>x.group===e.group).length;
+ const historyRecent=(state.history||[]).slice(-8).flatMap(h=>(h.exercises||[]).map(x=>x.id));
+ const recentCount=historyRecent.filter(id=>id===e.id).length;
+ const fresh=daysSince>=7?18:daysSince>=3?7:-12;
+ return (target?55:-35)+fresh-recentCount*22-same*8-(used?1000:0)+Math.random()*12;
 }
-function persist(){
-try{localStorage.setItem(KEY,JSON.stringify(db))}
-catch(e){alert("Local storage unavailable. Export a backup.");}
+function pick(d){
+ let candidates=exercises.filter(e=>!e.timed&&!d.exercises.some(x=>x.id===e.id));
+ if(d.symptoms==='mild')candidates=candidates.filter(e=>!['trap_deadlift','trap_shrug','landmine_squat'].includes(e.id)&&!/(barbell.*deadlift|arnold press|skull crusher)/i.test(e.name));
+ if(d.session==='second'||d.energy==='low')candidates=candidates.filter(e=>e.kind!=='compound'||e.group==='core');
+ const preferred=candidates.filter(e=>d.targets.includes(e.group));
+ if(preferred.length)candidates=preferred;
+ candidates.sort((a,b)=>score(b,d)-score(a,d));
+ return candidates[0]||exercises.find(e=>!d.exercises.some(x=>x.id===e.id))||exercises[0];
 }
-function prune(){
-let cutoff=Date.now()-30*DAY;
-db.history=db.history.filter(h=>new Date(h.date).getTime()>=cutoff);
-persist();
-}
-function today(){return new Date().toISOString().slice(0,10)}
-function focusAuto(){
-let choices=Object.keys(groups);
-let recent=db.history.slice(-8);
-let score=choices.map(f=>{
-let muscles=groups[f];
-let n=recent.reduce((sum,h)=>sum+
-(h.exercises||[]).filter(e=>muscles.includes(e.muscle)).length,0);
-let last=Math.max(0,...muscles.map(m=>db.lastMuscle[m]||0));
-let hours=last?(Date.now()-last)/3600000:999;
-return {f,score:n*2+(hours<48?8:0)+(hours<24?12:0)};
-});
-score.sort((a,b)=>a.score-b.score);
-return score[0].f;
-}
-function makeExercise(template){
-let [name,muscle,sets,reps,rest]=template;
-let old=db.progress[name]||{};
-return {name,muscle,sets,reps,rest,
-weight:old.weight||0,
-done:[],mode:"traditional"};
-}
-function estimate(e){
-let work=e.sets*e.reps*4/60;
-let rest=(e.sets-1)*e.rest/60;
-return work+rest+2;
-}
-function current(){return db.active}
-function saveActive(){persist()}
-function generate(){
-let total=+$("total").value,wt=+$("weights").value,cd=+$("cardio").value;
-if([total,wt,cd].some(x=>!Number.isFinite(x)||x<0)||wt+cd!==total||total>240){
-alert("Weights and cardio must add up to your total available time (0–240 minutes).");return;
-}
-if(db.active&&!confirm("Replace your unfinished workout?"))return;
-let focus=$("focus").value;
-if(focus==="auto")focus=focusAuto();
-let style=$("style").value;
-if(style==="adaptive")style=wt<=40?"superset":"traditional";
-let symptoms=$("symptoms").value;
-if(symptoms==="worse"){
-alert("Worsening pain or instability: do not generate strenuous lifting. Consider medical reassessment.");return;
-}
-let list=exercises.filter(e=>groups[focus].includes(e[1]));
-let chosen=[],used=0;
-for(let e of list){
-let item=makeExercise(e);
-if(symptoms==="mild")item.sets=Math.min(item.sets,2);
-if($("energy").value==="low")item.sets=Math.min(item.sets,2);
-let cost=estimate(item);
-if(used+cost>wt)continue;
-chosen.push(item);used+=cost;
-}
-if(wt>0&&!chosen.length){
-alert("Not enough lifting time for this selection. Try more minutes or a cardio-only session.");return;
-}
-if(style==="superset")chosen.forEach((e,i)=>e.mode=i%2?"superset B":"superset A");
-db.active={
-id:Date.now(),date:new Date().toISOString(),
-focus,style,total,wt,cd,
-session:$("session").value,
-symptoms,exercises:chosen,cardioDone:false
-};
-saveActive();render();$("active").scrollIntoView({behavior:"smooth"});
-}
-function render(){
-let a=current();
-$("active").hidden=!a;
-if(!a){showHistory();return}
-$("workoutTitle").textContent=a.focus.toUpperCase()+" · "+a.style.toUpperCase();
-$("summary").textContent=a.wt+" min weights · "+a.cd+" min cardio · "+a.session+" session";
-$("cardioPlan").textContent=a.cd?
-a.cd+" minutes: treadmill walking, or rowing if your shoulder tolerates it.":"No cardio scheduled.";
-$("cardioDone").checked=!!a.cardioDone;
-$("cardioDone").onchange=()=>{a.cardioDone=$("cardioDone").checked;saveActive()};
-let area=$("exercises");area.innerHTML="";
-let done=0,total=0;
-a.exercises.forEach((e,i)=>{
-let box=document.createElement("div");box.className="exercise";
-let heading=document.createElement("h3");
-heading.textContent=(i+1)+". "+e.name+" ";
-let link=document.createElement("a");
-link.textContent="📷";link.target="_blank";link.rel="noopener noreferrer";
-link.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(e.name+" exercise demonstration");
-link.title="View exercise pictures";
-heading.append(link);box.append(heading);
-let p=document.createElement("p");p.className="small";
-p.textContent=e.muscle+" · "+e.mode+" · Rest "+e.rest+" sec";
-box.append(p);
-let row=document.createElement("div");row.className="row";
-let w=document.createElement("input");w.type="number";w.min="0";w.step="0.5";w.value=e.weight;
-w.setAttribute("aria-label","Weight in pounds");
-w.onchange=()=>{e.weight=Math.max(0,+w.value||0);saveActive()};
-let r=document.createElement("input");r.type="number";r.min="15";r.max="300";r.value=e.rest;
-r.setAttribute("aria-label","Rest seconds");
-r.onchange=()=>{e.rest=Math.max(15,+r.value||60);saveActive()};
-let wl=document.createElement("span");wl.textContent="Weight lb";
-let rl=document.createElement("span");rl.textContent="Rest sec";
-row.append(wl,w,rl,r);box.append(row);
-for(let s=0;s<e.sets;s++){
-let set=document.createElement("div");set.className="set";
-let title=document.createElement("p");title.textContent="Set "+(s+1);
-set.append(title);
-for(let rep=0;rep<e.reps;rep++){
-total++;
-let key=s+"-"+rep;
-if(e.done.includes(key))done++;
-let b=document.createElement("button");
-b.className="rep"+(e.done.includes(key)?" done":"");
-b.textContent=e.done.includes(key)?"✓":rep+1;
-b.setAttribute("aria-label","Set "+(s+1)+" rep "+(rep+1));
-b.onclick=()=>{
-if(e.done.includes(key))e.done=e.done.filter(x=>x!==key);
-else{
-e.done.push(key);
-if(e.done.filter(k=>k.startsWith(s+"-")).length===e.reps&&s<e.sets-1)
-startRest(e.rest);
-}
-saveActive();render();
-};
-set.append(b);
-}
-box.append(set);
-}
-let remove=document.createElement("button");
-remove.className="alt";remove.textContent="Remove Exercise";
-remove.onclick=()=>{if(confirm("Remove this exercise?")){a.exercises.splice(i,1);saveActive();render()}};
-box.append(remove);area.append(box);
-});
-$("progress").style.width=(total?100*done/total:0)+"%";
-$("progressText").textContent=done+" / "+total+" reps completed";
-let used=a.exercises.reduce((n,e)=>n+estimate(e),0);
-$("warning").textContent="Estimated weights time: "+Math.ceil(used)+" minutes. "+
-(used>a.wt?"You've exceeded your planned lifting time. Consider recovery before adding more.":"You can add more exercises or finish whenever you're ready.");
-showHistory();
-}
-function addRecommended(){
-let a=current();if(!a)return;
-let counts={};
-a.exercises.forEach(e=>counts[e.muscle]=(counts[e.muscle]||0)+e.sets);
-let candidates=exercises.filter(e=>groups[a.focus].includes(e[1]));
-candidates.sort((x,y)=>{
-let cx=(counts[x[1]]||0)*3+(a.exercises.some(e=>e.name===x[0])?10:0);
-let cy=(counts[y[1]]||0)*3+(a.exercises.some(e=>e.name===y[0])?10:0);
-return cx-cy;
-});
-let item=makeExercise(candidates[0]);
-if(a.style==="superset")item.mode="superset";
-a.exercises.push(item);saveActive();render();
-}
-function addManual(){
-let name=$("manual").value;
-let template=exercises.find(e=>e[0]===name);
-if(!template||!current())return;
-current().exercises.push(makeExercise(template));
-saveActive();render();
-}
-function startRest(seconds=90){
-clearInterval(timerHandle);remaining=seconds;showTimer();
-timerHandle=setInterval(()=>{
-remaining=Math.max(0,remaining-1);showTimer();
-if(!remaining)clearInterval(timerHandle);
-},1000);
-}
-function showTimer(){
-$("timer").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+
-String(remaining%60).padStart(2,"0");
-}
-function pauseRest(){clearInterval(timerHandle)}
-function skipRest(){clearInterval(timerHandle);remaining=0;showTimer()}
-function finish(){
-let a=current();if(!a)return;
-if(!confirm("Finish this workout and save your progress?"))return;
-let now=Date.now();
-a.exercises.forEach(e=>{
-let completed=e.done.length;
-if(!completed)return;
-let previous=db.progress[e.name]||{};
-db.progress[e.name]={
-weight:e.weight,
-reps:e.reps,
-sets:e.sets,
-bestWeight:Math.max(previous.bestWeight||0,e.weight),
-lastDate:a.date
-};
-db.lastMuscle[e.muscle]=now;
-});
-db.history.push(a);
-db.active=null;prune();skipRest();render();
-alert("Workout saved locally on this device!");
-}
-function showHistory(){
-$("history").innerHTML="";
-db.history.slice().reverse().slice(0,30).forEach(h=>{
-let p=document.createElement("p");
-p.className="small";
-p.textContent=new Date(h.date).toLocaleDateString()+" · "+h.focus+
-" · "+h.exercises.length+" exercises · "+h.wt+" min weights / "+h.cd+" min cardio";
-$("history").append(p);
-});
-$("progression").innerHTML="";
-Object.entries(db.progress).forEach(([name,p])=>{
-let line=document.createElement("p");line.className="small";
-line.textContent=name+" · Last "+p.weight+" lb · Best "+p.bestWeight+" lb";
-$("progression").append(line);
-});
-}
-function exportData(){
-let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
-let a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="smitty-built-backup.json";a.click();
-setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function restoreData(event){
-let file=event.target.files[0];if(!file)return;
-let reader=new FileReader();
-reader.onload=()=>{
-try{
-let obj=JSON.parse(reader.result);
-if(!Array.isArray(obj.history)||typeof obj.progress!=="object")throw Error();
-if(!confirm("Replace local workout records with this backup?"))return;
-db={history:obj.history,progress:obj.progress,
-lastMuscle:obj.lastMuscle||{},active:obj.active||null};
-prune();render();
-}catch(e){alert("Invalid backup file.");}
-};
-reader.readAsText(file);
-}
-exercises.forEach(e=>{
-let opt=document.createElement("option");
-opt.value=e[0];opt.textContent=e[0];$("manual").append(opt);
-});
-load();render();
-</script>
-</body>
-</html>
+function addExercise(e){const d=state.draft;if(!d)return;const p=state.progress[e.id]||{};const entry={id:e.id,name:e.name,group:e.group,secondary:e.secondary||[],sets:e.sets,reps:e.reps,rest:e.rest,weight:p.lastWeight||0,done:Array.from({length:e.sets},()=>[]),kind:e.kind};if(d.energy==='low'){entry.sets=Math.max(2,entry.sets-1);entry.done=Array.from({length:entry.sets},()=>[])}d.exercises.push(entry);persist();render()}
+function generate(){const w=Number($('weights').value),total=Number($('total').value),c=total-w;if(!Number.isFinite(w)||!Number.isFinite(total)||w<0||total<5||total>240||c<0){alert('Total time must be 5–240 minutes, and weights cannot exceed total time.');return}if(state.draft&&!confirm('Replace your unfinished workout?'))return;const symptoms=$('symptoms').value;if(symptoms==='worse'&&w>0){alert('Worsening pain or instability: pause resistance training and seek clinical guidance. You can select zero weights minutes for a non-lifting plan.');return}let focus=$('focus').value;if(focus==='auto')focus=chosenFocus();const d={date:new Date().toISOString(),weightsMinutes:w,cardioMinutes:c,mode:$('mode').value,focus,session:$('session').value,energy:$('energy').value,symptoms,targets:focusMap[focus]||['core'],exercises:[],cardioDone:false};d.cardioActivity=['Brisk treadmill walk','Stationary cycling','Elliptical intervals','Outdoor power walk','Low-impact cardio intervals'][Math.floor(Math.random()*5)];state.draft=d;let used=0;for(let i=0;i<12&&w>0;i++){const e=pick(d),duration=est(e);if(used+duration>w&&d.exercises.length)break;if(duration>w&&i===0)break;addExercise(e);used+=duration}persist();render();$('active').scrollIntoView({behavior:'smooth'})}
+function updateCardio(){const total=Number($('total').value)||0,w=Number($('weights').value)||0;const remaining=total-w;$('cardioAuto').textContent=remaining>=0?remaining+' minutes automatically reserved for cardio':'Weights cannot exceed total workout time';$('cardioAuto').style.color=remaining<0?'#ffb4a7':'';}['total','weights'].forEach(id=>$(id).addEventListener('input',updateCardio));updateCardio();
+let restEnd=0,remaining=0,timerInterval=null,paused=false;
+function displayTimer(){const s=Math.max(0,paused?remaining:Math.ceil((restEnd-Date.now())/1000));$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s&&!paused){clearInterval(timerInterval);timerInterval=null}}
+function startRest(sec){clearInterval(timerInterval);remaining=sec;paused=false;restEnd=Date.now()+sec*1000;displayTimer();timerInterval=setInterval(displayTimer,250)}
+function pauseRest(){if(!timerInterval&&!paused)return;if(!paused){remaining=Math.max(0,Math.ceil((restEnd-Date.now())/1000));paused=true;clearInterval(timerInterval);timerInterval=null}else{paused=false;startRest(remaining)}displayTimer()}
+function stopRest(){clearInterval(timerInterval);timerInterval=null;paused=false;remaining=0;restEnd=0;displayTimer()}
+function repTap(i,s,r){const e=state.draft.exercises[i],arr=e.done[s];if(arr.includes(r))e.done[s]=arr.filter(v=>v!==r);else{arr.push(r);if(arr.length===e.reps&&(s<e.sets-1||i<state.draft.exercises.length-1))startRest(e.rest)}persist();render()}
+function render(){const d=state.draft;$('active').classList.toggle('hidden',!d);if(!d){showHistory();return}$('activeTitle').textContent=d.focus.toUpperCase()+' · '+(d.mode==='adaptive'?(d.weightsMinutes<=35?'Superset-friendly':'Mixed sets'):d.mode);$('timeLabel').textContent=d.weightsMinutes+'m weights + '+d.cardioMinutes+'m cardio';const used=Math.ceil(d.exercises.reduce((a,e)=>a+est(e),0));$('sessionInfo').textContent='Estimated lifting '+used+' / '+d.weightsMinutes+' min. Extra exercises may exceed your plan; recovery matters more than endless volume.';const high=d.exercises.some(e=>todayLoad(e.group)>=9);$('volumeWarning').classList.toggle('hidden',!high);$('volumeWarning').textContent='High same-day set volume detected. Consider finishing, changing muscle groups, or recovery rather than more heavy sets.';const totalReps=d.exercises.reduce((n,e)=>n+e.sets*e.reps,0);
+const doneReps=d.exercises.reduce((n,e)=>n+(e.done||[]).reduce((m,a)=>m+a.length,0),0);
+const percent=totalReps?Math.round(100*doneReps/totalReps):0;
+$('repCount').textContent=doneReps+' of '+totalReps+' reps completed';
+$('repPercent').textContent=percent+'%';$('repFill').style.width=percent+'%';$('repProgress').setAttribute('aria-valuenow',percent);
+$('cardioPlan').textContent=d.cardioMinutes?`${d.cardioMinutes} minutes · ${d.cardioActivity||'Brisk walking'} (adjust intensity to your comfort).`:'No cardio planned';$('cardioDone').checked=!!d.cardioDone;const area=$('exerciseList');area.replaceChildren();d.exercises.forEach((e,i)=>{const card=document.createElement('div');card.className='exercise';const heading=document.createElement('div');heading.className='row between';const name=document.createElement('h3');name.textContent=(i+1)+'. '+e.name;const pic=document.createElement('a');pic.textContent='📷 Pictures';pic.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(e.name+' exercise form');pic.target='_blank';pic.rel='noopener noreferrer';heading.append(name,pic);card.append(heading);const meta=document.createElement('p');meta.className='muted';meta.textContent=e.group+' · '+e.sets+' sets × '+e.reps+' reps · '+e.rest+'s rest';card.append(meta);const weight=document.createElement('label');weight.textContent='Weight (lb)';const input=document.createElement('input');input.type='number';input.min='0';input.step='2.5';input.value=e.weight;input.style.maxWidth='125px';input.addEventListener('change',()=>{e.weight=Math.max(0,Number(input.value)||0);persist()});weight.append(input);card.append(weight);for(let s=0;s<e.sets;s++){const wrap=document.createElement('div');wrap.className='set';const label=document.createElement('div');label.className='muted';label.textContent='Set '+(s+1)+' · '+e.done[s].length+'/'+e.reps;wrap.append(label);for(let r=0;r<e.reps;r++){const b=document.createElement('button');b.className='rep'+(e.done[s].includes(r)?' done':'');b.textContent=e.done[s].includes(r)?'✓':r+1;b.setAttribute('aria-label',e.name+' set '+(s+1)+' rep '+(r+1));b.addEventListener('click',()=>repTap(i,s,r));wrap.append(b)}card.append(wrap)}const actions=document.createElement('div');actions.className='row';const plus=document.createElement('button');plus.className='secondary';plus.textContent='+ Set';plus.onclick=()=>{e.sets++;e.done.push([]);persist();render()};const minus=document.createElement('button');minus.className='secondary';minus.textContent='− Set';minus.onclick=()=>{if(e.sets>1){e.sets--;e.done.pop();persist();render()}};const remove=document.createElement('button');remove.className='outline';remove.textContent='Remove exercise';remove.onclick=()=>{if(confirm('Remove this exercise?')){d.exercises.splice(i,1);persist();render()}};actions.append(plus,minus,remove);card.append(actions);area.append(card)});showHistory()}
+function finish(){const d=state.draft;if(!d)return;const complete=d.exercises.some(e=>e.done.some(a=>a.length))||d.cardioDone;if(!complete&&!confirm('No completed reps or cardio logged. Finish anyway?'))return;for(const e of d.exercises){const completed=e.done.filter(a=>a.length>0);if(!completed.length)continue;const lastReps=completed[completed.length-1].length;const old=state.progress[e.id]||{};const bestVolume=Math.max(old.bestVolume||0,e.weight*completed.reduce((a,b)=>a+b.length,0));state.progress[e.id]={lastWeight:e.weight,lastReps,lastSets:completed.length,bestWeight:Math.max(old.bestWeight||0,e.weight),bestVolume,lastDate:new Date().toISOString()};for(const g of [e.group,...e.secondary])state.muscles[g]=new Date().toISOString()}state.history.push({...d,date:new Date().toISOString()});state.draft=null;persist();stopRest();render();alert('Workout saved locally. Great work!')}
+function showHistory(){const stats=$('stats');stats.textContent=`${state.history.length} detailed workouts in the last 30 days · ${Object.keys(state.progress).length} exercise progression records.`;const area=$('history');area.replaceChildren();state.history.slice().reverse().forEach(h=>{const p=document.createElement('p');p.className='muted';const reps=(h.exercises||[]).reduce((n,e)=>n+(e.done||[]).reduce((a,b)=>a+b.length,0),0);p.textContent=new Date(h.date).toLocaleDateString()+' · '+h.focus+' · '+reps+' reps · '+(h.cardioDone?'cardio done':'cardio not marked');area.append(p)});if(!state.history.length){const p=document.createElement('p');p.className='muted';p.textContent='No completed workouts yet.';area.append(p)}}
+function backup(){const blob=new Blob([JSON.stringify({app:'Smitty Built',version:1,state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='smitty-built-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function restore(file){if(!file)return;file.text().then(t=>{const data=JSON.parse(t);if(!data.state||!Array.isArray(data.state.history)||!data.state.progress)throw Error('Invalid backup');if(!confirm('Replace current local workout records with this backup?'))return;state=Object.assign(blank(),data.state);persist();render();alert('Backup restored')}).catch(()=>alert('Could not read this backup'))}
+$('generate').onclick=generate;$('next').onclick=()=>{if(state.draft){addExercise(pick(state.draft));render()}};$('choose').onclick=()=>$('chooser').classList.toggle('hidden');$('addManual').onclick=()=>{const e=exercises.find(x=>x.id===$('manual').value);if(e)addExercise(e)};$('pauseRest').onclick=pauseRest;$('skipRest').onclick=stopRest;$('finish').onclick=finish;$('discard').onclick=()=>{if(confirm('Discard this unfinished workout?')){state.draft=null;persist();stopRest();render()}};$('cardioDone').onchange=e=>{state.draft.cardioDone=e.target.checked;persist()};$('export').onclick=backup;$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=e=>restore(e.target.files[0]);for(const e of exercises){const o=document.createElement('option');o.value=e.id;o.textContent=e.name;$('manual').append(o)}$('weights').value=state.settings.weights;$('cardio').value=state.settings.cardio;for(const id of ['weights','cardio'])$(id).addEventListener('change',()=>{state.settings[id]=Math.max(0,Number($(id).value)||0);persist()});prune();persist();render();displayTimer();
+</script></body></html>
